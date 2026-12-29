@@ -1,4 +1,4 @@
-name: Build OmniRadar 3D APK (Full Self-Healing Pipeline)
+name: Build OmniRadar 3D APK
 
 on:
   push:
@@ -50,18 +50,7 @@ jobs:
           grep -q "org.gradle.jvmargs=" gradle.properties || echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> gradle.properties
 
           if [ -f "app/build.gradle.kts" ]; then
-            python3 - <<'PY'
-from pathlib import Path
-p = Path("app/build.gradle.kts")
-txt = p.read_text(encoding="utf-8")
-txt = txt.replace('compose-bom:2024.02.00', 'compose-bom:2024.06.00')
-if 'lint {' not in txt:
-    txt = txt.replace(
-        '    compileOptions {',
-        '    lint {\n        abortOnError = false\n        checkReleaseBuilds = false\n    }\n\n    compileOptions {'
-    )
-p.write_text(txt, encoding="utf-8")
-PY
+            sed -i 's/compose-bom:2024.02.00/compose-bom:2024.06.00/g' app/build.gradle.kts
           fi
 
           find app/src/main/res -name "*.xml" -exec grep -l "<circle" {} + 2>/dev/null || true
